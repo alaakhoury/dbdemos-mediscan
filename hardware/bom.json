@@ -1,0 +1,59 @@
+{
+  "demo_name": "MediScan ER",
+  "version": "1.0",
+  "configurations": {
+    "minimum": {
+      "description": "Basic setup for quick demos",
+      "components": [
+        {
+          "item": "USB Barcode Scanner",
+          "specification": "Code 128 compatible, USB HID",
+          "example": "Any generic USB scanner",
+          "estimated_cost_usd": 25
+        },
+        {
+          "item": "Laptop",
+          "specification": "Any modern laptop with browser",
+          "estimated_cost_usd": 0
+        },
+        {
+          "item": "Printed barcode cards",
+          "specification": "A4 paper, color print",
+          "estimated_cost_usd": 2
+        }
+      ],
+      "total_estimated_cost_usd": 27
+    },
+    "conference": {
+      "description": "Full setup for conference stands",
+      "components": [
+        {
+          "item": "Handheld Barcode Scanner",
+          "specification": "Honeywell Xenon 1900 or Zebra DS2208, Code 128",
+          "estimated_cost_usd": 120
+        },
+        {
+          "item": "Large Display",
+          "specification": "27 inch monitor or iPad Pro 12.9\"",
+          "estimated_cost_usd": 400
+        },
+        {
+          "item": "Monitor Stand / Arm",
+          "specification": "Adjustable, VESA compatible",
+          "estimated_cost_usd": 50
+        },
+        {
+          "item": "Laminated demo cards",
+          "specification": "A5 patient cards, A6 medication labels",
+          "estimated_cost_usd": 15
+        },
+        {
+          "item": "HDMI / USB-C cable",
+          "specification": "2m, display connection",
+          "estimated_cost_usd": 15
+        }
+      ],
+      "total_estimated_cost_usd": 600
+    }
+  }
+}

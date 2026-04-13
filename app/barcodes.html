@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>MediScan ER — Demo Barcodes</title>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f0f4f8;
+      color: #1a202c;
+      padding: 24px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #1a202c;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 13px;
+      color: #718096;
+      margin-bottom: 28px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin: 24px 0 12px;
+      padding-left: 4px;
+      border-left: 4px solid #4299e1;
+      padding-left: 10px;
+      color: #2d3748;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid-patients { grid-template-columns: repeat(3, 1fr); }
+    .grid-meds     { grid-template-columns: repeat(3, 1fr); }
+
+    /* ── PATIENT CARD ── */
+    .patient-card {
+      background: white;
+      border-radius: 10px;
+      padding: 14px 14px 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.10);
+      border-top: 5px solid #4299e1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .patient-card.alert-allergy { border-top-color: #e53e3e; }
+    .patient-card.alert-renal   { border-top-color: #ed8936; }
+    .patient-card.alert-inter   { border-top-color: #805ad5; }
+    .patient-card.alert-multi   { border-top-color: #c05621; }
+
+    .patient-id {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #718096;
+      text-transform: uppercase;
+    }
+
+    .patient-name {
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .patient-meta {
+      font-size: 11px;
+      color: #4a5568;
+      text-align: center;
+    }
+
+    .alert-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 99px;
+      text-align: center;
+    }
+
+    .badge-red    { background: #fff5f5; color: #c53030; border: 1px solid #fed7d7; }
+    .badge-orange { background: #fffaf0; color: #c05621; border: 1px solid #fbd38d; }
+    .badge-purple { background: #faf5ff; color: #553c9a; border: 1px solid #d6bcfa; }
+    .badge-green  { background: #f0fff4; color: #276749; border: 1px solid #c6f6d5; }
+    .badge-gray   { background: #f7fafc; color: #4a5568; border: 1px solid #e2e8f0; }
+
+    .scenario-label {
+      font-size: 10px;
+      color: #718096;
+      text-align: center;
+      font-style: italic;
+    }
+
+    /* ── MED CARD ── */
+    .med-card {
+      background: white;
+      border-radius: 10px;
+      padding: 14px 14px 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.10);
+      border-top: 5px solid #48bb78;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .med-ndc {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #718096;
+      text-transform: uppercase;
+    }
+
+    .med-brand {
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .med-generic {
+      font-size: 12px;
+      color: #4a5568;
+      text-align: center;
+    }
+
+    .med-class {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 8px;
+      background: #ebf8ff;
+      color: #2b6cb0;
+      border-radius: 99px;
+      border: 1px solid #bee3f8;
+    }
+
+    svg.barcode {
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* ── COMBOS ── */
+    .combos {
+      background: white;
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.10);
+      margin-top: 8px;
+    }
+
+    .combos table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .combos th {
+      text-align: left;
+      padding: 6px 10px;
+      background: #f7fafc;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #718096;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .combos td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #f0f4f8;
+      vertical-align: middle;
+    }
+
+    .combos tr:last-child td { border-bottom: none; }
+
+    .result-chip {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 99px;
+    }
+
+    .chip-red    { background: #e53e3e; color: white; }
+    .chip-green  { background: #38a169; color: white; }
+    .chip-yellow { background: #d69e2e; color: white; }
+    .chip-orange { background: #dd6b20; color: white; }
+    .chip-dark   { background: #742a2a; color: white; }
+
+    /* ── PRINT ── */
+    @media print {
+      body { background: white; padding: 10mm; }
+      .no-print { display: none; }
+    }
+
+    .print-btn {
+      display: block;
+      margin: 0 auto 24px;
+      padding: 10px 28px;
+      background: #4299e1;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .print-btn:hover { background: #3182ce; }
+
+    .cut-line {
+      border: none;
+      border-top: 1px dashed #cbd5e0;
+      margin: 28px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🏥 MediScan ER — Demo Barcodes</h1>
+  <p class="subtitle">Print and cut. Scan with any barcode scanner (Code 128).</p>
+
+  <button class="print-btn no-print" onclick="window.print()">🖨 Print this page</button>
+
+  <!-- ══════════════════════════════════════════
+       PATIENTS
+  ═══════════════════════════════════════════ -->
+  <div class="section-title">👤 Patient Wristbands</div>
+
+  <div class="grid grid-patients">
+
+    <!-- PAT-000001 -->
+    <div class="patient-card alert-allergy">
+      <div class="patient-id">PAT-000001</div>
+      <div class="patient-name">Jan de Vries</div>
+      <div class="patient-meta">♂ 44 y · 82 kg · GFR 95 · Liver: normal</div>
+      <div class="alert-badge badge-red">⚠ PENICILLIN ALLERGY — SEVERE</div>
+      <svg class="barcode" id="bc-pat-1"></svg>
+      <div class="scenario-label">Demo: scan + Amoxicillin → 🚨 ALLERGY ALERT</div>
+    </div>
+
+    <!-- PAT-000002 -->
+    <div class="patient-card">
+      <div class="patient-id">PAT-000002</div>
+      <div class="patient-name">Maria Janssen</div>
+      <div class="patient-meta">♀ 61 y · 68 kg · GFR 85 · Liver: normal</div>
+      <div class="alert-badge badge-green">✓ No known allergies</div>
+      <svg class="barcode" id="bc-pat-2"></svg>
+      <div class="scenario-label">Demo: scan + Amoxicillin → ✅ SAFE</div>
+    </div>
+
+    <!-- PAT-000003 -->
+    <div class="patient-card alert-renal">
+      <div class="patient-id">PAT-000003</div>
+      <div class="patient-name">Pieter Bakker</div>
+      <div class="patient-meta">♂ 71 y · 78 kg · GFR 22 · Liver: normal</div>
+      <div class="alert-badge badge-orange">🔴 SEVERE RENAL IMPAIRMENT</div>
+      <svg class="barcode" id="bc-pat-3"></svg>
+      <div class="scenario-label">Demo: scan + Morphine → ⚠ DOSE ADJUSTED</div>
+    </div>
+
+    <!-- PAT-000004 -->
+    <div class="patient-card alert-inter">
+      <div class="patient-id">PAT-000004</div>
+      <div class="patient-name">Sophie van den Berg</div>
+      <div class="patient-meta">♀ 55 y · 72 kg · GFR 88 · Liver: normal</div>
+      <div class="alert-badge badge-purple">💊 ON WARFARIN</div>
+      <svg class="barcode" id="bc-pat-4"></svg>
+      <div class="scenario-label">Demo: scan + Ibuprofen → ⚠ INTERACTION ALERT</div>
+    </div>
+
+    <!-- PAT-000005 -->
+    <div class="patient-card alert-multi">
+      <div class="patient-id">PAT-000005</div>
+      <div class="patient-name">Ahmed El Amrani</div>
+      <div class="patient-meta">♂ 38 y · 91 kg · GFR 18 · Liver: impaired</div>
+      <div class="alert-badge badge-red">🚫 RENAL FAILURE · SULFA ALLERGY</div>
+      <svg class="barcode" id="bc-pat-5"></svg>
+      <div class="scenario-label">Demo: scan + Metformin → 🚫 CONTRAINDICATED</div>
+    </div>
+
+  </div>
+
+  <hr class="cut-line" />
+
+  <!-- ══════════════════════════════════════════
+       MEDICATIONS
+  ═══════════════════════════════════════════ -->
+  <div class="section-title">💊 Medication Labels</div>
+
+  <div class="grid grid-meds">
+
+    <!-- Amoxicillin -->
+    <div class="med-card">
+      <div class="med-ndc">NDC 0093-3145-01</div>
+      <div class="med-brand">Amoxil</div>
+      <div class="med-generic">Amoxicillin 500mg · Capsule · Oral</div>
+      <div class="med-class">Penicillin Antibiotic</div>
+      <svg class="barcode" id="bc-med-1"></svg>
+    </div>
+
+    <!-- Ibuprofen -->
+    <div class="med-card">
+      <div class="med-ndc">NDC 0024-0111-04</div>
+      <div class="med-brand">Advil</div>
+      <div class="med-generic">Ibuprofen 400mg · Tablet · Oral</div>
+      <div class="med-class">NSAID</div>
+      <svg class="barcode" id="bc-med-2"></svg>
+    </div>
+
+    <!-- Morphine -->
+    <div class="med-card">
+      <div class="med-ndc">NDC 0641-6017-25</div>
+      <div class="med-brand">MS Contin</div>
+      <div class="med-generic">Morphine Sulfate 10mg/mL · Injection · IV</div>
+      <div class="med-class">Opioid Analgesic</div>
+      <svg class="barcode" id="bc-med-3"></svg>
+    </div>
+
+    <!-- Metformin -->
+    <div class="med-card">
+      <div class="med-ndc">NDC 0087-6060-41</div>
+      <div class="med-brand">Glucophage</div>
+      <div class="med-generic">Metformin HCl 500mg · Tablet · Oral</div>
+      <div class="med-class">Biguanide (Diabetes)</div>
+      <svg class="barcode" id="bc-med-4"></svg>
+    </div>
+
+    <!-- Warfarin -->
+    <div class="med-card">
+      <div class="med-ndc">NDC 0056-0172-70</div>
+      <div class="med-brand">Coumadin</div>
+      <div class="med-generic">Warfarin Sodium 5mg · Tablet · Oral</div>
+      <div class="med-class">Anticoagulant</div>
+      <svg class="barcode" id="bc-med-5"></svg>
+    </div>
+
+  </div>
+
+  <hr class="cut-line" />
+
+  <!-- ══════════════════════════════════════════
+       DEMO COMBOS CHEAT SHEET
+  ═══════════════════════════════════════════ -->
+  <div class="section-title">🎬 Demo Script — Scan Combinations</div>
+
+  <div class="combos">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Patient</th>
+          <th>Medication</th>
+          <th>Expected Result</th>
+          <th>Why</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td><strong>Jan de Vries</strong> <small>(PAT-000001)</small></td>
+          <td><strong>Amoxil</strong> <small>(Amoxicillin)</small></td>
+          <td><span class="result-chip chip-red">🚨 ALLERGY ALERT</span></td>
+          <td>Penicillin allergy — amoxicillin is a penicillin</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><strong>Maria Janssen</strong> <small>(PAT-000002)</small></td>
+          <td><strong>Amoxil</strong> <small>(Amoxicillin)</small></td>
+          <td><span class="result-chip chip-green">✅ SAFE — 500mg/8h</span></td>
+          <td>No allergies, normal renal/hepatic function</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td><strong>Pieter Bakker</strong> <small>(PAT-000003)</small></td>
+          <td><strong>MS Contin</strong> <small>(Morphine)</small></td>
+          <td><span class="result-chip chip-yellow">⚠ DOSE ADJUSTED</span></td>
+          <td>GFR 22 → renal adjustment → dose reduced to 3.9mg</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td><strong>Sophie van den Berg</strong> <small>(PAT-000004)</small></td>
+          <td><strong>Advil</strong> <small>(Ibuprofen)</small></td>
+          <td><span class="result-chip chip-orange">⚠ INTERACTION ALERT</span></td>
+          <td>Patient on Warfarin — severe bleeding risk combination</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td><strong>Ahmed El Amrani</strong> <small>(PAT-000005)</small></td>
+          <td><strong>Glucophage</strong> <small>(Metformin)</small></td>
+          <td><span class="result-chip chip-dark">🚫 CONTRAINDICATED</span></td>
+          <td>GFR 18 — metformin is contraindicated in renal failure</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    const opts = {
+      format: "CODE128",
+      width: 2,
+      height: 50,
+      displayValue: true,
+      fontSize: 11,
+      margin: 6,
+      background: "#ffffff",
+      lineColor: "#1a202c",
+    };
+
+    // Patient barcodes
+    JsBarcode("#bc-pat-1", "PAT-000001", opts);
+    JsBarcode("#bc-pat-2", "PAT-000002", opts);
+    JsBarcode("#bc-pat-3", "PAT-000003", opts);
+    JsBarcode("#bc-pat-4", "PAT-000004", opts);
+    JsBarcode("#bc-pat-5", "PAT-000005", opts);
+
+    // Medication barcodes (NDC codes)
+    JsBarcode("#bc-med-1", "0093-3145-01", opts);
+    JsBarcode("#bc-med-2", "0024-0111-04", opts);
+    JsBarcode("#bc-med-3", "0641-6017-25", opts);
+    JsBarcode("#bc-med-4", "0087-6060-41", opts);
+    JsBarcode("#bc-med-5", "0056-0172-70", opts);
+  </script>
+
+</body>
+</html>

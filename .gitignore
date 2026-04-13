@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+dist/
+build/
+*.whl
+
+# Node
+node_modules/
+.bun/
+
+# Build artifacts
+.build/
+*.lock
+
+# Env
+.env
+.env.local
+databrickscfg
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Databricks bundle state
+.databricks/

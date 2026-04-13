@@ -1,0 +1,25 @@
+bundle:
+  name: med-dosing-app
+
+sync:
+  include:
+    - .build
+
+artifacts:
+  default:
+    build: "UV_OFFLINE=1 apx build"
+
+resources:
+  apps:
+    med-dosing-app-app:
+      name: "med-dosing-app"
+      description: "med-dosing-app created with apx"
+      source_code_path: ./.build
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-e8fcb193-415f.cloud.databricks.com
+      profile: med-dosing-demo
